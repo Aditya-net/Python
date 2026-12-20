@@ -78,3 +78,31 @@ def sort_students(
     reverse=(order=="dsc")
     Sorted_students=sorted(student,key=lambda s: s[sort_by],reverse=reverse)
     return Sorted_students
+
+
+
+#Pagination
+#http://127.0.0.1:8000/paginate?page=1&limit=2
+
+@app.get("/paginate")
+def paginate_students(
+    page: int = Query(1, ge=1,description="The page number to retrieve", example=1),
+    limit: int = Query(2, ge=1,le=100,description="The number of students per page", example=10)
+):
+    data = Get_data()
+    student=[]
+    for student_id, info in data.items():
+        info["id"]=student_id
+        student.append(info)
+
+    start_index = (page - 1) * limit
+    end_index = start_index + limit
+    paginated_students = student[start_index:end_index]
+
+    return {
+        "page": page,
+        "limit": limit,
+        "total_students": len(student),
+        "students": paginated_students
+    }
+
