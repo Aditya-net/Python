@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, EmailStr,field_validator
 
 """
 STEP 1 - The Problem
@@ -21,7 +21,7 @@ class SimpleStudent(BaseModel):  #Pydantic Model
     age:int
     marks:int
 s=SimpleStudent(name="John Doe", age='20', marks=85)
-print(s)
+#print(s)
 
 """
 Step 3 - FIELD() RULES
@@ -37,4 +37,51 @@ class RuledStudent(BaseModel):
     phone:str | None = None                            #Optional field
 
 g = RuledStudent(name="John Doe", age=20, marks=85)
-print(g)
+#print(g)
+
+
+
+"""
+Step 4 - EMAILSTR
+checks the text really looks like an email.
+"""
+
+class EmailStudent(BaseModel):
+    name:str
+    email:EmailStr
+
+v=EmailStudent(name="John Doe", email="adityawagh1348@gmail.com")
+print(v)
+
+
+"""
+Step 5 - FINAL STUDENT MODEL
+1. field_validator  -> our OWN custom rule.
+2. computed_field   -> a value Pydantic calculates for US.
+"""
+
+class Student(BaseModel):
+    name:str = Field(...,min_length=2,max_length=50)
+    age:int = Field(...,ge=0,le=100)
+    marks:int = Field(...,gt=0,lt=100)
+    course:str = Field(...,max_length=20)
+    phone:str | None = None
+    email:EmailStr
+
+    
+#Custom Rule : Name must contain only letters and spaces
+    @field_validator('name')
+    @classmethod
+    def CheckName(cls,value):
+        if not value.replace(" ","").isalpha():
+            raise ValueError("Name must contain only letters and spaces")
+        return value.title()  #capitalize first letter of each word
+
+
+r = Student(id="S001",
+            name="aarav sharma",
+            age = 21,
+            course = "Python",
+            marks=99,
+            email="arav@gmail.com")
+print(r)
