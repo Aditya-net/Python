@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, EmailStr,field_validator
+from pydantic import BaseModel, Field, EmailStr, computed_field,field_validator
 
 """
 STEP 1 - The Problem
@@ -76,7 +76,20 @@ class Student(BaseModel):
         if not value.replace(" ","").isalpha():
             raise ValueError("Name must contain only letters and spaces")
         return value.title()  #capitalize first letter of each word
-
+    
+    @computed_field
+    @property
+    def Grade(self) -> str:
+        if self.marks >= 90:
+            return "A"
+        elif self.marks >= 80:
+            return "B"
+        elif self.marks >= 70:
+            return "C"
+        elif self.marks >= 60:
+            return "D"
+        else:
+            return "F"
 
 r = Student(id="S001",
             name="aarav sharma",
@@ -85,3 +98,4 @@ r = Student(id="S001",
             marks=99,
             email="arav@gmail.com")
 print(r)
+print(r.Grade)
