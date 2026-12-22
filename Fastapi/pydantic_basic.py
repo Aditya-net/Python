@@ -51,7 +51,7 @@ class EmailStudent(BaseModel):
     email:EmailStr
 
 v=EmailStudent(name="John Doe", email="adityawagh1348@gmail.com")
-print(v)
+#print(v)
 
 
 """
@@ -61,6 +61,7 @@ Step 5 - FINAL STUDENT MODEL
 """
 
 class Student(BaseModel):
+    id: str = Field(..., examples=["S001"])
     name:str = Field(...,min_length=2,max_length=50)
     age:int = Field(...,ge=0,le=100)
     marks:int = Field(...,gt=0,lt=100)
@@ -98,4 +99,27 @@ r = Student(id="S001",
             marks=99,
             email="arav@gmail.com")
 print(r)
-print(r.Grade)
+#print(r.Grade)
+
+
+"""
+Step 6 MODEL_DUMP()
+turn a model back into Python dictionary (so that we can save it later)
+"""
+data = r.model_dump()
+#print(data)
+
+
+import json
+"""
+Step 7 - CHECK OUR REAL DATA (students.json)
+Every student in our file will go through the Student Model
+"""
+
+with open("students.json") as f:
+    raw = json.load(f)
+    #print(raw)
+
+for Student_id,info in raw.items():
+    s = Student(id = Student_id, **info)
+    print(s.id, s.name, s.Grade, s.email)
