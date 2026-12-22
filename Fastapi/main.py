@@ -2,6 +2,8 @@ from email.policy import HTTP
 from fastapi import FastAPI, HTTPException, Path , Query
 import json
 
+from pydantic import BaseModel, EmailStr, Field, computed_field, field_validator
+
 app = FastAPI()
 """
 GET: TO Just Show the Message
@@ -17,6 +19,11 @@ def greet():
 def Get_data():
     with open("students.json","r") as file:
         return json.load(file)
+
+def Save_data(data):
+    with open("students.json","w") as file:
+        json.dump(data,file,indent=4)
+    
 @app.get("/students")
 def get_students():
     return Get_data()
@@ -106,3 +113,55 @@ def paginate_students(
         "students": paginated_students
     }
 
+"""
+REQUEST BODY
+
+POST -> data comes in the BODY (a JSON Object sent with the request)
+
+
+When a function argument is a Pydantic Model, FastAPI reads it from the body
+and validates automatically, Bad Data -> 422
+"""
+class Student(BaseModel):
+    id: str = Field(..., examples=["S001"])
+    name:str = Field(...,min_length=2,max_length=50)
+    age:int = Field(...,ge=0,le=100)
+    marks:int = Field(...,gt=0,lt=100)
+    course:str = Field(...,max_length=20)
+    phone:str | None = None
+    email:EmailStr
+
+    
+#Custom Rule : Name must contain only letters and spaces
+    @field_validator('name')
+    @classmethod
+    def CheckName(cls,value):
+        if not value.replace(" ","").isalpha():
+            raise ValueError("Name must contain only letters and spaces")
+        return value.title()  #capitalize first letter of each word
+    
+    @computed_field
+    @property
+    def Grade(self) -> str:
+        if self.marks >= 90:
+            return "A"
+        elif self.marks >= 80:
+            return "B"
+        elif self.marks >= 70:
+            return "C"
+        elif self.marks >= 60:
+            return "D"
+        else:
+            return "F"
+        
+@app.post("/create",status_code=201)
+def Create_studnt(student: Student):
+    data = Get_data()
+    data[student.id] = student.model_dump(exclude={id,"Grade"})
+    Save_data(data)
+    if student.id in data:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Student with Id '{student.id}' already exists"
+        )
+    return {"message": f"Student with id {student.id} created successfully."}
