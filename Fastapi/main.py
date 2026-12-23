@@ -157,7 +157,7 @@ class Student(BaseModel):
 @app.post("/create",status_code=201)
 def Create_studnt(student: Student):
     data = Get_data()
-    data[student.id] = student.model_dump(exclude={id,"Grade"})
+    data[student.id] = student.model_dump(exclude={"id", "Grade"})
     Save_data(data)
     if student.id in data:
         raise HTTPException(
@@ -165,3 +165,53 @@ def Create_studnt(student: Student):
             detail=f"Student with Id '{student.id}' already exists"
         )
     return {"message": f"Student with id {student.id} created successfully."}
+
+
+class UpdateStudent(BaseModel):
+    name: str | None = Field(None, min_length=2,max_length=50)
+    age: int | None = Field(None, ge=0, le=100)
+    marks: int | None = Field(None, gt=0, lt=100)
+    course  : str | None = Field(None, max_length=50)
+    marks   : int | None = Field(None, ge=0, le=100)
+    email   : EmailStr | None = None
+
+@app.put("/update/{student_id}")
+def update_student(
+    student_update: UpdateStudent,
+    student_id: str = Path(..., description="The Id of the student", examples=["S001"])):
+    data = Get_data()
+
+    if student_id not in data:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Student with Id '{student_id}' not found"
+        )
+    #Step1:  The student as it is right now.
+    existing = data[student_id]
+    
+    #STEP2 : ONLY the fields the client actually sent
+    update = student_update.model_dump()
+
+    #STEP3: COPY the new value on the top of old one.
+    for key , value in update.items():
+        existing[key] = value
+
+    #STEP4: Check the final student again
+    student = Student(id=student_id, **existing)
+    data[student_id] = student.model_dump(exclude=["id", "grade"])
+    Save_data(data)
+
+    return {"Message": "Student Updated Successfully", "student":student}
+
+@app.delete("/delete/{student_id}")
+def delete_student( student_id: str = Path(..., description="The Id of the student", examples=["S001"])):
+    data =Get_data()
+    if student_id not in data:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Student with Id '{student_id}' not found"
+        )
+    del data[student_id]
+    Save_data(data)
+
+    return {"Message": f"Student with Id '{student_id}' deleted successfully."}

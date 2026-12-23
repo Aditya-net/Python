@@ -7,11 +7,13 @@
         "email": "aarav1234@example.com"
     },
     "S002": {
-        "name": "Diya Patel",
-        "age": 21,
-        "email": "diya.patel@example.com",
-        "course": "Data Science",
-        "marks": 85
+        "name": "Amit Singh",
+        "age": 23,
+        "marks": 98,
+        "course": "AI",
+        "phone": null,
+        "email": "amit@example.com",
+        "Grade": "A"
     },
     "S003": {
         "name": "Rohan Verma",
@@ -33,13 +35,6 @@
         "email": "kabir.singh@example.com",
         "course": "Data Science",
         "marks": 54
-    },
-    "S006": {
-        "name": "Abhishek",
-        "age": 29,
-        "course": "Django",
-        "marks": 95,
-        "email": "abhishek@example.com"
     },
     "S007": {
         "id": "S007",
