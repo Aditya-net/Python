@@ -7,8 +7,8 @@
         "email": "aarav1234@example.com"
     },
     "S002": {
-        "name": "Amit Singh",
-        "age": 23,
+        "name": "Rohan",
+        "age": 25,
         "marks": 98,
         "course": "AI",
         "phone": null,
@@ -36,13 +36,12 @@
         "course": "Data Science",
         "marks": 54
     },
-    "S007": {
-        "id": "S007",
-        "name": "Aryan Wagh",
+    "S006": {
+        "name": "Aditya Wagh",
         "age": 20,
-        "marks": 82,
+        "marks": 85,
         "course": "AI",
-        "phone": "8199356212",
-        "email": "aaryan@gmail.com"
+        "phone": null,
+        "email": "Adi@gmail.com"
     }
 }

@@ -1,10 +1,19 @@
 from email.policy import HTTP
 from fastapi import FastAPI, HTTPException, Path , Query
 import json
-
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, EmailStr, Field, computed_field, field_validator
 
 app = FastAPI()
+#CORS-> CROSS ORIGIN RESOURCE SHARING
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True, #allow cookies,
+    allow_headers=["*"], #Authorization allow
+    allow_methods=["*"]
+)
+
 """
 GET: TO Just Show the Message
 
@@ -41,7 +50,7 @@ def get_student(student_id: str = Path(...),description="The ID of the student t
 
 #Query Parameters are used to capture values from the query string of the URL. They are defined as function parameters with default values or using the Query class from FastAPI. Query parameters are optional by default, but you can make them required by setting a default value of None and using the ... ellipsis.
 @app.get("/filter")
-def filter_students(course:str = Query(None,description="The course to filter students by",example="Python")):
+def filter_students(course:str = Query(None,description="The course to filter students by",examples=["Python"])):
     data = Get_data()
     if course is None:
         return data
@@ -63,8 +72,8 @@ SORT_FIELDS = ["marks", "age", "name"]
 SORT_ORDERS = ["asc", "dsc"]
 @app.get("/sort")
 def sort_students(
-    sort_by : str = Query(..., description="The field to sort students by", example="marks"),
-    order : str = Query(..., description="The order to sort students by", example="asc")
+    sort_by : str = Query(..., description="The field to sort students by", examples=["marks"]),
+    order : str = Query(..., description="The order to sort students by", examples=["asc"])
 ):
     if sort_by not in SORT_FIELDS:
         raise HTTPException(
@@ -93,8 +102,8 @@ def sort_students(
 
 @app.get("/paginate")
 def paginate_students(
-    page: int = Query(1, ge=1,description="The page number to retrieve", example=1),
-    limit: int = Query(2, ge=1,le=100,description="The number of students per page", example=10)
+    page: int = Query(1, ge=1,description="The page number to retrieve", examples=[1]),
+    limit: int = Query(2, ge=1,le=100,description="The number of students per page", examples=[10])
 ):
     data = Get_data()
     student=[]
@@ -157,13 +166,13 @@ class Student(BaseModel):
 @app.post("/create",status_code=201)
 def Create_studnt(student: Student):
     data = Get_data()
-    data[student.id] = student.model_dump(exclude={"id", "Grade"})
-    Save_data(data)
     if student.id in data:
         raise HTTPException(
             status_code=400,
             detail=f"Student with Id '{student.id}' already exists"
         )
+    data[student.id] = student.model_dump(exclude={"id", "Grade"})
+    Save_data(data)
     return {"message": f"Student with id {student.id} created successfully."}
 
 
@@ -190,7 +199,7 @@ def update_student(
     existing = data[student_id]
     
     #STEP2 : ONLY the fields the client actually sent
-    update = student_update.model_dump()
+    update = student_update.model_dump(exclude_unset=True)
 
     #STEP3: COPY the new value on the top of old one.
     for key , value in update.items():
